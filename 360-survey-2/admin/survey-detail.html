@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调研详情 - 360调研系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+        
+        .sidebar-brand {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .sidebar-brand i {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        
+        .sidebar-brand span {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--gray-800);
+        }
+        
+        .nav-menu {
+            padding: 1rem 0;
+        }
+        
+        .nav-item {
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--gray-600);
+            text-decoration: none;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        
+        .main-content {
+            margin-left: 240px;
+            padding: 2rem;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .page-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        
+        .page-title p {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            margin-top: 0.25rem;
+        }
+        
+        /* Status Banner */
+        .status-banner {
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-banner.pending {
+            background: linear-gradient(135deg, #fef3c7, #ffedd5);
+            border: 1px solid #fcd34d;
+        }
+        
+        .status-banner.rejected {
+            background: linear-gradient(135deg, #fee2e2, #fef2f2);
+            border: 1px solid #fca5a5;
+        }
+        
+        .status-banner.approved {
+            background: linear-gradient(135deg, #d1fae5, #f0fdf4);
+            border: 1px solid #86efac;
+        }
+        
+        .status-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .status-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .status-banner.pending .status-icon {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .status-banner.rejected .status-icon {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .status-banner.approved .status-icon {
+            background: #10b981;
+            color: white;
+        }
+        
+        .status-text h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+        
+        .status-text p {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+        
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--gray-200);
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+        }
+        
+        .info-label {
+            font-size: 0.8125rem;
+            color: var(--gray-600);
+        }
+        
+        .info-value {
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+        
+        /* Subject List */
+        .subject-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .subject-item {
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+        }
+        
+        .subject-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            background: linear-gradient(135deg, var(--gray-50), white);
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .subject-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+        
+        .subject-info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+        
+        .subject-info p {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            margin: 0;
+        }
+        
+        .subject-body {
+            padding: 1.25rem;
+        }
+        
+        /* Evaluator Groups */
+        .evaluator-groups {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .evaluator-group {
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .evaluator-group-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .evaluator-group-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .evaluator-group-title.up { color: #1e40af; }
+        .evaluator-group-title.peer { color: #065f46; }
+        .evaluator-group-title.down { color: #9a3412; }
+        
+        .evaluator-count {
+            font-size: 0.75rem;
+            padding: 0.125rem 0.5rem;
+            border-radius: 10px;
+            background: white;
+            color: var(--gray-600);
+        }
+        
+        .evaluator-list {
+            padding: 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .evaluator-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.625rem;
+            border-radius: 6px;
+            font-size: 0.8125rem;
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+        
+        .evaluator-chip i {
+            font-size: 0.75rem;
+            color: var(--gray-400);
+        }
+        
+        .evaluator-chip .source-icon {
+            margin-left: 0.25rem;
+        }
+        
+        .evaluator-chip .source-icon.auto {
+            color: #3b82f6;
+        }
+        
+        .evaluator-chip .source-icon.manual {
+            color: #10b981;
+        }
+        
+        /* Summary Card */
+        .summary-card {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border: 1px solid #bae6fd;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .summary-title {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #0369a1;
+            margin-bottom: 0.75rem;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        
+        .summary-item {
+            text-align: center;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .summary-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        
+        .summary-value.up { color: #1e40af; }
+        .summary-value.peer { color: #065f46; }
+        .summary-value.down { color: #9a3412; }
+        
+        .summary-label {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            margin-top: 0.25rem;
+        }
+        
+        /* Timeline */
+        .timeline-section {
+            padding: 1.5rem;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--gray-200);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+        }
+        
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            left: -1.5rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--gray-200);
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--gray-200);
+        }
+        
+        .timeline-item.completed .timeline-dot {
+            background: var(--success);
+            box-shadow: 0 0 0 2px var(--success);
+        }
+        
+        .timeline-item.active .timeline-dot {
+            background: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        
+        .timeline-content h4 {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+        
+        .timeline-content p {
+            font-size: 0.8125rem;
+            color: var(--gray-600);
+            margin-bottom: 0.25rem;
+        }
+        
+        .timeline-time {
+            font-size: 0.75rem;
+            color: var(--gray-400);
+        }
+        
+        /* Button */
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--gray-200);
+            color: var(--gray-600);
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-danger {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .btn-danger:hover {
+            background: #fecaca;
+        }
+        
+        /* Reject Reason Box */
+        .reject-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .reject-box h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #991b1b;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .reject-box p {
+            font-size: 0.875rem;
+            color: #7f1d1d;
+            margin: 0;
+        }
+        
+        /* Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-box {
+            background: var(--gray-50);
+            border-radius: 10px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+        
+        .stat-box h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-box p {
+            font-size: 0.8125rem;
+            color: var(--gray-600);
+            margin: 0;
+        }
+        
+        .back-to-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            color: var(--gray-600);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            margin-right: 1rem;
+        }
+
+        .back-to-home:hover {
+            background: var(--gray-50);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .info-grid { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-360"></i>
+            <span>360调研系统</span>
+        </div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <i class="bi bi-house-door"></i>
+                <span>首页</span>
+            </a>
+            <a href="create-survey-step1.html" class="nav-item">
+                <i class="bi bi-plus-circle"></i>
+                <span>发起调研</span>
+            </a>
+            <a href="my-pending-reviews.html" class="nav-item active">
+                <i class="bi bi-hourglass-split"></i>
+                <span>我的待审核</span>
+                <span id="pendingBadge" style="position: absolute; right: 1rem; background: #f59e0b; color: white; font-size: 0.625rem; padding: 0.125rem 0.375rem; border-radius: 10px; font-weight: 600; display: none;">0</span>
+            </a>
+            <a href="survey-list.html" class="nav-item">
+                <i class="bi bi-clipboard-check"></i>
+                <span>调研列表</span>
+            </a>
+            <a href="reports.html" class="nav-item">
+                <i class="bi bi-bar-chart"></i>
+                <span>报告中心</span>
+            </a>
+            <a href="templates.html" class="nav-item">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>模板中心</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <div class="page-title">
+                <div style="display: flex; align-items: center;">
+                    <a href="my-pending-reviews.html" class="back-to-home">
+                        <i class="bi bi-arrow-left"></i>
+                        返回
+                    </a>
+                    <h1>调研详情</h1>
+                </div>
+                <p id="surveySubtitle">查看调研提交信息和审核进度</p>
+            </div>
+            <div id="headerActions">
+                <!-- Dynamic buttons will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Status Banner -->
+        <div class="status-banner" id="statusBanner">
+            <div class="status-info">
+                <div class="status-icon" id="statusIcon">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div class="status-text">
+                    <h2 id="statusTitle">审核中</h2>
+                    <p id="statusDesc">您的调研已提交，等待管理员审核</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="stat-box">
+                <h3 id="statSubjectCount">0</h3>
+                <p>被评估人</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="statEvaluatorCount">0</h3>
+                <p>评估人</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="statRelationCount">0</h3>
+                <p>评估关系</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="statScene">-</h3>
+                <p>评估场景</p>
+            </div>
+        </div>
+
+        <!-- Basic Info -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <i class="bi bi-info-circle"></i>
+                    基本信息
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">调研标题</span>
+                        <span class="info-value" id="infoTitle">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">评估场景</span>
+                        <span class="info-value" id="infoScene">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">提交时间</span>
+                        <span class="info-value" id="infoSubmittedAt">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">当前状态</span>
+                        <span class="info-value" id="infoStatus">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">审核人</span>
+                        <span class="info-value" id="infoReviewer">待分配</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">审核时间</span>
+                        <span class="info-value" id="infoReviewedAt">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject List -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <i class="bi bi-people"></i>
+                    被评估人与评估人明细
+                </span>
+                <span style="font-size: 0.875rem; color: var(--gray-600);">
+                    共 <strong id="totalSubjects" style="color: var(--gray-800);">0</strong> 位被评估人
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="subject-list" id="subjectList">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Reject Reason (if rejected) -->
+        <div class="card" id="rejectCard" style="display: none;">
+            <div class="card-header">
+                <span class="card-title">
+                    <i class="bi bi-x-circle"></i>
+                    退回信息
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="reject-box">
+                    <h4><i class="bi bi-exclamation-triangle"></i> 退回原因</h4>
+                    <p id="rejectReason">-</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Timeline -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <i class="bi bi-clock-history"></i>
+                    审核进度
+                </span>
+            </div>
+            <div class="timeline-section">
+                <div class="timeline" id="timeline">
+                    <!-- Dynamic timeline -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Get URL params
+        function getUrlParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+        
+        // Load survey data
+        function loadSurvey() {
+            const surveyId = getUrlParam('id');
+            const myReviews = JSON.parse(localStorage.getItem('myPendingReviews') || '[]');
+            return myReviews.find(s => s.id === surveyId);
+        }
+        
+        // Get scene name
+        function getSceneName(scene) {
+            const names = {
+                'promotion': '晋升评估',
+                'probation': '转正评估',
+                'newleader': '新Leader考察',
+                'performance': '绩效考核'
+            };
+            return names[scene] || '其他';
+        }
+        
+        // Format date
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // Render page
+        function renderPage() {
+            const survey = loadSurvey();
+            if (!survey) {
+                alert('调研不存在');
+                window.location.href = 'my-pending-reviews.html';
+                return;
+            }
+            
+            const isPending = survey.status === 'pending_review';
+            const isRejected = survey.status === 'rejected';
+            const isApproved = survey.status === 'active' || survey.status === 'completed';
+            
+            // Status banner
+            const banner = document.getElementById('statusBanner');
+            const icon = document.getElementById('statusIcon');
+            const title = document.getElementById('statusTitle');
+            const desc = document.getElementById('statusDesc');
+            
+            if (isPending) {
+                banner.className = 'status-banner pending';
+                icon.innerHTML = '<i class="bi bi-hourglass-split"></i>';
+                title.textContent = '审核中';
+                desc.textContent = '您的调研已提交，等待管理员审核';
+            } else if (isRejected) {
+                banner.className = 'status-banner rejected';
+                icon.innerHTML = '<i class="bi bi-x-circle"></i>';
+                title.textContent = '已退回';
+                desc.textContent = '管理员退回您的调研，请查看原因后修改';
+            } else {
+                banner.className = 'status-banner approved';
+                icon.innerHTML = '<i class="bi bi-check-circle"></i>';
+                title.textContent = '已通过并发起';
+                desc.textContent = '审核通过，调研已成功发起';
+            }
+            
+            // Stats
+            const subjectCount = survey.subjects ? survey.subjects.length : 1;
+            const evaluatorCount = survey.subjects ? survey.subjects.reduce((sum, s) => {
+                return sum + (s.evaluators?.up?.length || 0) + 
+                             (s.evaluators?.peer?.length || 0) + 
+                             (s.evaluators?.down?.length || 0);
+            }, 0) : 5;
+            const relationCount = evaluatorCount;
+            
+            document.getElementById('statSubjectCount').textContent = subjectCount;
+            document.getElementById('statEvaluatorCount').textContent = evaluatorCount;
+            document.getElementById('statRelationCount').textContent = relationCount;
+            document.getElementById('statScene').textContent = getSceneName(survey.scene);
+            
+            // Basic info
+            document.getElementById('infoTitle').textContent = survey.title || '未命名调研';
+            document.getElementById('infoScene').textContent = getSceneName(survey.scene);
+            document.getElementById('infoSubmittedAt').textContent = formatDate(survey.submittedAt);
+            document.getElementById('infoStatus').textContent = isPending ? '审核中' : isRejected ? '已退回' : '已通过';
+            document.getElementById('infoReviewer').textContent = survey.reviewedBy || (isApproved ? '系统管理员' : '待分配');
+            document.getElementById('infoReviewedAt').textContent = formatDate(survey.reviewedAt);
+            
+            // Subject list
+            const subjectList = document.getElementById('subjectList');
+            document.getElementById('totalSubjects').textContent = survey.subjects?.length || 0;
+            
+            if (survey.subjects && survey.subjects.length > 0) {
+                subjectList.innerHTML = survey.subjects.map(subject => {
+                    const upEvaluators = subject.evaluators?.up || [];
+                    const peerEvaluators = subject.evaluators?.peer || [];
+                    const downEvaluators = subject.evaluators?.down || [];
+                    const upCount = upEvaluators.length;
+                    const peerCount = peerEvaluators.length;
+                    const downCount = downEvaluators.length;
+                    
+                    // Render evaluator chips
+                    const renderEvaluators = (evaluators) => {
+                        if (evaluators.length === 0) return '<span style="color: var(--gray-400); font-size: 0.8125rem;">暂无</span>';
+                        return evaluators.map(ev => `
+                            <span class="evaluator-chip">
+                                <i class="bi bi-person-fill"></i>
+                                ${ev.name || '未知'}
+                                <i class="bi bi-${ev.source === 'auto' ? 'cpu' : 'hand-thumbs-up'} source-icon ${ev.source || 'auto'}"></i>
+                            </span>
+                        `).join('');
+                    };
+                    
+                    return `
+                        <div class="subject-item">
+                            <div class="subject-header">
+                                <div class="subject-avatar">${subject.name?.[0] || '?'}</div>
+                                <div class="subject-info">
+                                    <h4>${subject.name || '未知'} <span style="color: var(--gray-500); font-weight: normal;">(${subject.id || '-'})</span></h4>
+                                    <p>${subject.dept || '-'} · ${subject.level || '-'} · 共 ${upCount + peerCount + downCount} 位评估人</p>
+                                </div>
+                            </div>
+                            <div class="subject-body">
+                                <div class="evaluator-groups">
+                                    ${upCount > 0 ? `
+                                        <div class="evaluator-group">
+                                            <div class="evaluator-group-header">
+                                                <span class="evaluator-group-title up">
+                                                    <i class="bi bi-arrow-up"></i> 上级评估人
+                                                </span>
+                                                <span class="evaluator-count">${upCount}人</span>
+                                            </div>
+                                            <div class="evaluator-list">
+                                                ${renderEvaluators(upEvaluators)}
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                    ${peerCount > 0 ? `
+                                        <div class="evaluator-group">
+                                            <div class="evaluator-group-header">
+                                                <span class="evaluator-group-title peer">
+                                                    <i class="bi bi-arrows-angle-expand"></i> 平级评估人
+                                                </span>
+                                                <span class="evaluator-count">${peerCount}人</span>
+                                            </div>
+                                            <div class="evaluator-list">
+                                                ${renderEvaluators(peerEvaluators)}
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                    ${downCount > 0 ? `
+                                        <div class="evaluator-group">
+                                            <div class="evaluator-group-header">
+                                                <span class="evaluator-group-title down">
+                                                    <i class="bi bi-arrow-down"></i> 下级评估人
+                                                </span>
+                                                <span class="evaluator-count">${downCount}人</span>
+                                            </div>
+                                            <div class="evaluator-list">
+                                                ${renderEvaluators(downEvaluators)}
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                                
+                                <div class="summary-card">
+                                    <div class="summary-title">
+                                        <i class="bi bi-pie-chart"></i> 评估关系概览
+                                    </div>
+                                    <div class="summary-grid">
+                                        <div class="summary-item">
+                                            <div class="summary-value up">${upCount}</div>
+                                            <div class="summary-label">上级</div>
+                                        </div>
+                                        <div class="summary-item">
+                                            <div class="summary-value peer">${peerCount}</div>
+                                            <div class="summary-label">平级</div>
+                                        </div>
+                                        <div class="summary-item">
+                                            <div class="summary-value down">${downCount}</div>
+                                            <div class="summary-label">下级</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                subjectList.innerHTML = '<p style="color: var(--gray-600); text-align: center; padding: 2rem;">暂无被评估人数据</p>';
+            }
+            
+            // Reject reason
+            if (isRejected && survey.rejectReason) {
+                document.getElementById('rejectCard').style.display = 'block';
+                document.getElementById('rejectReason').textContent = survey.rejectReason;
+            }
+            
+            // Timeline
+            const timeline = document.getElementById('timeline');
+            let timelineHTML = `
+                <div class="timeline-item completed">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>提交审核</h4>
+                        <p>您成功提交了调研审核申请</p>
+                        <span class="timeline-time">${formatDate(survey.submittedAt)}</span>
+                    </div>
+                </div>
+            `;
+            
+            if (isRejected) {
+                timelineHTML += `
+                    <div class="timeline-item completed">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h4>审核退回</h4>
+                            <p>管理员审核后退回，需要修改</p>
+                            <span class="timeline-time">${formatDate(survey.reviewedAt)}</span>
+                        </div>
+                    </div>
+                `;
+            } else if (isApproved) {
+                timelineHTML += `
+                    <div class="timeline-item completed">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h4>审核通过</h4>
+                            <p>管理员审核通过并发起调研</p>
+                            <span class="timeline-time">${formatDate(survey.reviewedAt)}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                timelineHTML += `
+                    <div class="timeline-item active">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h4>等待审核</h4>
+                            <p>管理员正在审核您的调研</p>
+                            <span class="timeline-time">预计24小时内完成</span>
+                        </div>
+                    </div>
+                `;
+            }
+            timeline.innerHTML = timelineHTML;
+            
+            // Header actions
+            const headerActions = document.getElementById('headerActions');
+            if (isPending) {
+                headerActions.innerHTML = `
+                    <button class="btn btn-danger" onclick="withdrawSurvey()">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        撤回
+                    </button>
+                `;
+            } else if (isRejected) {
+                headerActions.innerHTML = `
+                    <button class="btn btn-primary" onclick="editSurvey()">
+                        <i class="bi bi-pencil"></i>
+                        去修改
+                    </button>
+                `;
+            } else {
+                headerActions.innerHTML = `
+                    <a href="survey-list.html" class="btn btn-outline">
+                        <i class="bi bi-graph-up"></i>
+                        查看进度
+                    </a>
+                `;
+            }
+            
+            // Update badge
+            updateBadge();
+        }
+        
+        // Update sidebar badge
+        function updateBadge() {
+            const myReviews = JSON.parse(localStorage.getItem('myPendingReviews') || '[]');
+            const pendingCount = myReviews.filter(r => r.status === 'pending_review').length;
+            const badge = document.getElementById('pendingBadge');
+            if (badge && pendingCount > 0) {
+                badge.textContent = pendingCount;
+                badge.style.display = 'block';
+            }
+        }
+        
+        // Withdraw survey
+        function withdrawSurvey() {
+            const surveyId = getUrlParam('id');
+            if (confirm('确认撤回？\n\n撤回后调研将回到编辑状态，您可以修改后重新提交审核。')) {
+                let myReviews = JSON.parse(localStorage.getItem('myPendingReviews') || '[]');
+                myReviews = myReviews.filter(s => s.id !== surveyId);
+                localStorage.setItem('myPendingReviews', JSON.stringify(myReviews));
+                
+                let pendingReviews = JSON.parse(localStorage.getItem('pendingReviews') || '[]');
+                pendingReviews = pendingReviews.filter(s => s.id !== surveyId);
+                localStorage.setItem('pendingReviews', JSON.stringify(pendingReviews));
+                
+                alert('调研已撤回');
+                window.location.href = 'my-pending-reviews.html';
+            }
+        }
+        
+        // Edit survey
+        function editSurvey() {
+            const surveyId = getUrlParam('id');
+            let myReviews = JSON.parse(localStorage.getItem('myPendingReviews') || '[]');
+            myReviews = myReviews.filter(s => s.id !== surveyId);
+            localStorage.setItem('myPendingReviews', JSON.stringify(myReviews));
+            window.location.href = 'create-survey-step3.html';
+        }
+        
+        // Initialize
+        renderPage();
+    </script>
+</body>
+</html>

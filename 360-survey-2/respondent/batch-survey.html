@@ -1,0 +1,3005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>批量评估 - 360调研</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --primary-dark: #4338ca;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --cell-height: 80px;
+            --header-height: 50px;
+            --subject-col-width: 140px;
+            --rating-col-width: 110px;
+        }
+        
+        * { 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: rgba(0,0,0,0); 
+            -webkit-touch-callout: none;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--gray-100);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        html {
+            height: -webkit-fill-available;
+        }
+        
+        /* ==================== Header ==================== */
+        .app-header {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 0.75rem 1rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.5rem 0.875rem;
+            background: var(--gray-100);
+            border: none;
+            border-radius: 8px;
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        
+        .back-btn:hover {
+            background: var(--gray-200);
+            color: var(--gray-800);
+        }
+        
+        .header-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .header-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .header-subtitle {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+        
+        .scenario-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.25rem 0.625rem;
+            background: linear-gradient(135deg, var(--primary-light), #ede9fe);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+        }
+        
+        .header-progress {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.375rem;
+        }
+        
+        .progress-text {
+            font-size: 0.8125rem;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+        
+        .progress-text strong {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        
+        .progress-bar {
+            width: 140px;
+            height: 6px;
+            background: var(--gray-200);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #7c3aed);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        /* ==================== Main Container ==================== */
+        .main-container {
+            padding-top: 70px;
+            padding-bottom: 80px;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+        }
+        
+        /* ==================== Stats Panel ==================== */
+        .stats-panel {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .stats-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8125rem;
+            color: var(--gray-600);
+        }
+        
+        .stat-value {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        
+        .stat-value.good {
+            color: var(--success);
+        }
+        
+        .stat-value.warning {
+            color: var(--warning);
+        }
+        
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+        
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+        
+        .legend-dot.low { background: var(--danger); }
+        .legend-dot.medium { background: var(--warning); }
+        .legend-dot.high { background: var(--success); }
+        
+        /* ==================== Table Container ==================== */
+        .table-wrapper {
+            background: white;
+            margin: 1rem auto;
+            max-width: 1400px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        
+        .table-scroll-container {
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        
+        .excel-table {
+            display: grid;
+            min-width: max-content;
+            border-collapse: separate;
+        }
+        
+        /* Table Header */
+        .table-header {
+            display: contents;
+        }
+        
+        .header-cell {
+            background: var(--gray-50);
+            border-bottom: 2px solid var(--gray-200);
+            border-right: 1px solid var(--gray-200);
+            padding: 0.75rem 0.5rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+        
+        .header-cell:first-child {
+            position: sticky;
+            left: 0;
+            z-index: 101;
+            background: var(--gray-100);
+            border-right: 2px solid var(--gray-300);
+            width: var(--subject-col-width);
+        }
+        
+        .header-cell:last-child {
+            border-right: none;
+        }
+        
+        .header-cell .dimension-desc {
+            font-size: 0.6875rem;
+            color: var(--gray-500);
+            font-weight: 400;
+            margin-top: 0.125rem;
+        }
+        
+        /* Table Body */
+        .table-body {
+            display: contents;
+        }
+        
+        .table-row {
+            display: contents;
+        }
+        
+        .row-cell {
+            border-bottom: 1px solid var(--gray-200);
+            border-right: 1px solid var(--gray-200);
+            min-height: var(--cell-height);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.15s ease;
+        }
+        
+        .row-cell:last-child {
+            border-right: none;
+        }
+        
+        .table-row:last-child .row-cell {
+            border-bottom: none;
+        }
+        
+        /* Subject Column */
+        .subject-cell {
+            position: sticky;
+            left: 0;
+            width: var(--subject-col-width);
+            background: white;
+            border-right: 2px solid var(--gray-300);
+            z-index: 50;
+            padding: 0.75rem;
+            cursor: pointer;
+            justify-content: flex-start;
+            gap: 0.625rem;
+        }
+        
+        .subject-cell:hover {
+            background: var(--gray-50);
+        }
+        
+        .subject-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .subject-avatar.completed {
+            background: var(--success);
+        }
+        
+        .subject-avatar.in-progress {
+            background: var(--warning);
+        }
+        
+        .subject-avatar .check-icon {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 16px;
+            height: 16px;
+            background: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.625rem;
+            border: 2px solid white;
+        }
+        
+        .subject-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.125rem;
+            overflow: hidden;
+        }
+        
+        .subject-name {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .subject-meta {
+            font-size: 0.6875rem;
+            color: var(--gray-500);
+            white-space: nowrap;
+        }
+        
+        .subject-progress-mini {
+            font-size: 0.625rem;
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        /* Rating Cell */
+        .rating-cell {
+            width: var(--rating-col-width);
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .rating-cell:hover {
+            background: var(--gray-50);
+        }
+        
+        .rating-cell.selected {
+            background: var(--primary-light);
+        }
+        
+        .rating-cell.selected .rating-display {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .rating-cell.active {
+            box-shadow: inset 0 0 0 2px var(--primary);
+            background: white;
+        }
+        
+        .rating-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.9375rem;
+            color: var(--gray-600);
+        }
+        
+        .rating-display .stars {
+            display: flex;
+            gap: 1px;
+            font-size: 0.75rem;
+        }
+        
+        .rating-display .stars .filled {
+            color: #fbbf24;
+        }
+        
+        .rating-display .stars .empty {
+            color: var(--gray-300);
+        }
+        
+        .rating-display .score-label {
+            font-size: 0.6875rem;
+            color: var(--gray-500);
+        }
+        
+        /* Rating Dropdown */
+        .rating-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            z-index: 200;
+            padding: 0.5rem;
+            min-width: 80px;
+            display: none;
+        }
+        
+        .rating-dropdown.show {
+            display: block;
+            animation: dropdownFadeIn 0.15s ease;
+        }
+        
+        @keyframes dropdownFadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        
+        .rating-option {
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+            transition: all 0.15s;
+            margin-bottom: 0.25rem;
+        }
+        
+        .rating-option:last-child {
+            margin-bottom: 0;
+        }
+        
+        .rating-option:hover {
+            background: var(--gray-100);
+        }
+        
+        .rating-option.selected {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .rating-option.score-1,
+        .rating-option.score-2 {
+            color: var(--danger);
+        }
+        
+        .rating-option.score-3 {
+            color: var(--warning);
+        }
+        
+        .rating-option.score-4,
+        .rating-option.score-5 {
+            color: var(--success);
+        }
+        
+        /* Rating Colors */
+        .rating-cell.score-1,
+        .rating-cell.score-2 {
+            background: var(--danger-light);
+        }
+        
+        .rating-cell.score-3 {
+            background: var(--warning-light);
+        }
+        
+        .rating-cell.score-4,
+        .rating-cell.score-5 {
+            background: var(--success-light);
+        }
+        
+        .rating-cell.score-1:hover,
+        .rating-cell.score-2:hover {
+            background: #fecaca;
+        }
+        
+        .rating-cell.score-3:hover {
+            background: #fde68a;
+        }
+        
+        .rating-cell.score-4:hover,
+        .rating-cell.score-5:hover {
+            background: #a7f3d0;
+        }
+        
+        /* Empty State */
+        .rating-cell.empty::before {
+            content: '-';
+            color: var(--gray-400);
+            font-size: 1.25rem;
+        }
+        
+        /* Batch Selection */
+        .rating-cell.batch-selected {
+            box-shadow: inset 0 0 0 2px var(--primary);
+            background: rgba(79, 70, 229, 0.1);
+        }
+        
+        /* ==================== Subjective Section ==================== */
+        .subjective-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem 1rem;
+        }
+        
+        .subjective-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 1rem;
+        }
+        
+        .subjective-toggle:hover {
+            background: var(--gray-50);
+        }
+        
+        .subjective-toggle-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        
+        .subjective-toggle-title i {
+            color: var(--warning);
+        }
+        
+        .subjective-toggle-badge {
+            background: var(--gray-100);
+            color: var(--gray-600);
+            padding: 0.25rem 0.625rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .subjective-content {
+            display: none;
+        }
+        
+        .subjective-content.show {
+            display: block;
+        }
+        
+        /* Integrated subjective column in table */
+        .subjective-col {
+            min-width: 300px;
+            max-width: 350px;
+            padding: 0.5rem;
+            vertical-align: top;
+        }
+        
+        .subjective-inputs-compact {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+        }
+        
+        .subjective-field-compact {
+            display: flex;
+            flex-direction: column;
+            gap: 0.125rem;
+        }
+        
+        .subjective-label-compact {
+            font-size: 0.6875rem;
+            color: var(--gray-500);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .subjective-label-compact i.like { color: var(--success); }
+        .subjective-label-compact i.suggest { color: var(--warning); }
+        
+        .subjective-textarea-compact {
+            width: 100%;
+            min-height: 36px;
+            height: 36px;
+            padding: 0.375rem 0.5rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            font-size: 0.8125rem;
+            font-family: inherit;
+            resize: none;
+            transition: all 0.2s;
+            line-height: 1.4;
+            -webkit-appearance: none;
+        }
+        
+        /* iOS textarea fixes for mobile */
+        @supports (-webkit-touch-callout: none) {
+            .subjective-textarea-compact {
+                font-size: 16px; /* Prevents zoom on focus */
+                min-height: 44px; /* Larger touch target */
+                height: 44px;
+            }
+            
+            .subjective-textarea-compact:focus {
+                height: 100px;
+                min-height: 100px;
+            }
+        }
+        
+        .subjective-textarea-compact:hover {
+            border-color: var(--gray-300);
+        }
+        
+        .subjective-textarea-compact:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-light);
+            height: 80px;
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .subjective-textarea-compact.has-content {
+            background: #f0fdf4;
+            border-color: var(--success);
+        }
+        
+        .subjective-count-compact {
+            font-size: 0.625rem;
+            color: var(--gray-400);
+            text-align: right;
+        }
+        
+        .subject-detail-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        .subject-detail-header {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        
+        .subject-detail-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+        
+        .subject-detail-info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin: 0 0 0.25rem;
+        }
+        
+        .subject-detail-info p {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+            margin: 0;
+        }
+        
+        .text-question {
+            margin-bottom: 1.25rem;
+        }
+        
+        .text-question:last-child {
+            margin-bottom: 0;
+        }
+        
+        .text-question-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+        }
+        
+        .text-question-label .icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+        
+        .icon-like { background: var(--success-light); color: var(--success); }
+        .icon-suggest { background: #dbeafe; color: #2563eb; }
+        .icon-other { background: #f3e8ff; color: #7c3aed; }
+        
+        .text-question-hint {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+            margin-left: 1.75rem;
+        }
+        
+        .text-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 0.875rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 0.9375rem;
+            resize: vertical;
+            font-family: inherit;
+            transition: all 0.2s;
+            -webkit-appearance: none;
+            -webkit-border-radius: 8px;
+        }
+        
+        .text-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        
+        /* iOS textarea fixes */
+        @supports (-webkit-touch-callout: none) {
+            .text-input {
+                font-size: 16px; /* Prevents zoom on focus in iOS */
+            }
+        }
+        
+        .quick-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            margin-left: 0;
+        }
+        
+        .quick-tag {
+            padding: 0.375rem 0.75rem;
+            background: var(--gray-100);
+            border-radius: 16px;
+            font-size: 0.8125rem;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        
+        .quick-tag:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin-top: 0.375rem;
+        }
+        
+        .char-count.warning {
+            color: var(--warning);
+        }
+        
+        /* ==================== Floating Sidebar ==================== */
+        .floating-sidebar {
+            position: fixed;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 0.75rem;
+            z-index: 500;
+            width: 64px;
+        }
+        
+        .floating-sidebar-title {
+            font-size: 0.625rem;
+            color: var(--gray-500);
+            text-align: center;
+            margin-bottom: 0.625rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .floating-subject-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .floating-subject-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            cursor: pointer;
+            padding: 0.375rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        
+        .floating-subject-item:hover {
+            background: var(--gray-100);
+        }
+        
+        .floating-subject-item.active {
+            background: var(--primary-light);
+        }
+        
+        .floating-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            position: relative;
+        }
+        
+        .floating-avatar.completed {
+            background: var(--success);
+        }
+        
+        .floating-avatar.in-progress {
+            background: var(--warning);
+        }
+        
+        .floating-avatar .status-dot {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        
+        .status-dot.completed { background: var(--success); }
+        .status-dot.in-progress { background: var(--warning); }
+        .status-dot.pending { background: var(--gray-300); }
+        
+        .floating-name {
+            font-size: 0.625rem;
+            color: var(--gray-600);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+        
+        .floating-subject-item.active .floating-name {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        /* ==================== Bottom Actions ==================== */
+        .bottom-actions {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--gray-200);
+            padding: 0.875rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .bottom-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .progress-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .progress-center-text {
+            font-size: 0.8125rem;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+        
+        .progress-center-bar {
+            width: 120px;
+            height: 4px;
+            background: var(--gray-200);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .progress-center-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #7c3aed);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        
+        .btn-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* ==================== Toast Notification ==================== */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--gray-800);
+            color: white;
+            padding: 0.875rem 1.5rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            z-index: 2000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .toast-icon {
+            color: var(--success);
+            font-size: 1.125rem;
+        }
+        
+        /* ==================== Batch Action Bar ==================== */
+        .batch-action-bar {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gray-800);
+            color: white;
+            padding: 0.75rem 1.25rem;
+            border-radius: 50px;
+            display: none;
+            align-items: center;
+            gap: 1rem;
+            z-index: 900;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        
+        .batch-action-bar.show {
+            display: flex;
+        }
+        
+        .batch-action-text {
+            font-size: 0.875rem;
+        }
+        
+        .batch-action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .batch-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .batch-btn.score-1 { background: var(--danger-light); color: var(--danger); }
+        .batch-btn.score-2 { background: #fecaca; color: #dc2626; }
+        .batch-btn.score-3 { background: var(--warning-light); color: var(--warning); }
+        .batch-btn.score-4 { background: #bbf7d0; color: #16a34a; }
+        .batch-btn.score-5 { background: var(--success-light); color: var(--success); }
+        
+        .batch-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .batch-close {
+            background: transparent;
+            border: none;
+            color: var(--gray-400);
+            cursor: pointer;
+            font-size: 1rem;
+            margin-left: 0.5rem;
+        }
+        
+        .batch-close:hover {
+            color: white;
+        }
+        
+        /* ==================== Keyboard Hint ==================== */
+        .keyboard-hint {
+            position: fixed;
+            bottom: 100px;
+            right: 100px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            z-index: 400;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        
+        .keyboard-hint.show {
+            opacity: 1;
+        }
+        
+        .keyboard-hint kbd {
+            background: rgba(255,255,255,0.2);
+            padding: 0.125rem 0.375rem;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        
+        /* ==================== Responsive ==================== */
+        @media (max-width: 768px) {
+            :root {
+                --subject-col-width: 110px;
+                --rating-col-width: 85px;
+                --cell-height: 70px;
+            }
+            
+            .header-title {
+                font-size: 0.9375rem;
+            }
+            
+            .header-subtitle {
+                display: none;
+            }
+            
+            .stats-panel {
+                flex-direction: column;
+                gap: 0.75rem;
+                align-items: flex-start;
+            }
+            
+            .stats-left {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .legend {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .floating-sidebar {
+                display: none;
+            }
+            
+            .keyboard-hint {
+                display: none;
+            }
+            
+            .bottom-actions {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            
+            .btn {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8125rem;
+            }
+            
+            .progress-center {
+                order: -1;
+                width: 100%;
+                flex-direction: row;
+                justify-content: center;
+                gap: 0.75rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 1px solid var(--gray-200);
+            }
+            
+            .subject-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 0.75rem;
+            }
+            
+            .subject-name {
+                font-size: 0.8125rem;
+            }
+            
+            .subject-meta {
+                display: none;
+            }
+        }
+        
+        /* ==================== Mobile List View ==================== */
+        /* Mobile list view - hidden by default on desktop */
+        .mobile-list {
+            display: none;
+        }
+        
+        .mobile-only-subjective {
+            display: none;
+        }
+        
+        /* Mobile styles for screens up to 991px (covers all iPhones including Plus/Max) */
+        @media (max-width: 991px) {
+            .desktop-table {
+                display: none !important;
+            }
+            
+            .mobile-list {
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+            
+            .subjective-container.mobile-list {
+                display: block !important;
+                max-width: 100%;
+                padding: 0.75rem;
+            }
+            
+            .mobile-only-subjective {
+                display: block !important;
+            }
+            
+            .mobile-subject-card {
+                background: white;
+                border-radius: 12px;
+                padding: 1rem;
+                margin-bottom: 0.75rem;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+                -webkit-transform: translateZ(0);
+                transform: translateZ(0);
+            }
+            
+            .mobile-subject-header {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                margin-bottom: 1rem;
+                padding-bottom: 0.75rem;
+                border-bottom: 1px solid var(--gray-100);
+            }
+            
+            .mobile-rating-item {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0.75rem 0;
+                border-bottom: 1px solid var(--gray-100);
+            }
+            
+            .mobile-rating-item:last-child {
+                border-bottom: none;
+            }
+            
+            .mobile-rating-label {
+                font-size: 0.9375rem;
+                color: var(--gray-700);
+                font-weight: 500;
+            }
+            
+            .mobile-rating-stars {
+                display: flex;
+                gap: 0.375rem;
+            }
+            
+            .mobile-rating-stars .star {
+                font-size: 1.375rem;
+                color: var(--gray-300);
+                cursor: pointer;
+                padding: 0.25rem;
+                -webkit-tap-highlight-color: rgba(79, 70, 229, 0.1);
+                touch-action: manipulation;
+            }
+            
+            .mobile-rating-stars .star.filled {
+                color: #fbbf24;
+            }
+            
+            .mobile-rating-stars .star:active {
+                transform: scale(0.9);
+            }
+            
+            .mobile-subjective-btn {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0.875rem 0;
+                margin-top: 0.5rem;
+                border-top: 1px solid var(--gray-100);
+                color: var(--primary);
+                font-size: 0.9375rem;
+                cursor: pointer;
+                font-weight: 500;
+                -webkit-tap-highlight-color: rgba(79, 70, 229, 0.1);
+            }
+            
+            .mobile-subjective-btn span {
+                flex: 1;
+                margin-left: 0.5rem;
+            }
+            
+            /* Hide floating sidebar on mobile */
+            .floating-sidebar {
+                display: none !important;
+            }
+            
+            /* Adjust bottom actions for mobile */
+            .bottom-actions {
+                padding: 0.75rem;
+                padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+            }
+            
+            /* iOS specific fixes */
+            @supports (-webkit-touch-callout: none) {
+                .mobile-subject-card {
+                    -webkit-appearance: none;
+                }
+                
+                .mobile-rating-stars .star {
+                    cursor: pointer;
+                }
+            }
+        }
+        
+        /* Extra small screens (iPhone SE, etc) */
+        @media (max-width: 375px) {
+            .mobile-rating-label {
+                font-size: 0.875rem;
+            }
+            
+            .mobile-rating-stars .star {
+                font-size: 1.25rem;
+            }
+            
+            .subjective-container.mobile-list {
+                padding: 0.5rem;
+            }
+        }
+        
+        /* Desktop view - hide mobile elements */
+        @media (min-width: 992px) {
+            .mobile-list {
+                display: none !important;
+            }
+            
+            .mobile-only-subjective {
+                display: none !important;
+            }
+        }
+        
+        /* ==================== Animations ==================== */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="header-left">
+                <a href="../index.html" class="back-btn">
+                    <i class="bi bi-arrow-left"></i>
+                    返回
+                </a>
+                <div class="header-title-group">
+                    <div class="header-title">
+                        批量评估（3人）
+                        <span class="scenario-tag">
+                            <i class="bi bi-award"></i>
+                            晋升评估
+                        </span>
+                    </div>
+                    <div class="header-subtitle">Q2 2024 · 技术部360度调研</div>
+                </div>
+            </div>
+            <div class="header-progress">
+                <div class="progress-text">
+                    总体进度 <strong id="totalProgressText">12/15</strong>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="totalProgressBar" style="width: 80%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        <!-- Stats Panel -->
+        <div class="stats-panel">
+            <div class="stats-left">
+                <div class="stat-item">
+                    <span>平均分：</span>
+                    <span class="stat-value good" id="avgScore">4.2</span>
+                </div>
+                <div class="stat-item">
+                    <span>评分：</span>
+                    <span class="stat-value" id="completedCount">12/15</span>
+                </div>
+                <div class="stat-item">
+                    <span>主观评价：</span>
+                    <span class="stat-value warning" id="subjectiveCount">2/6</span>
+                </div>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-dot low"></div>
+                    <span>1-2分 待提升</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot medium"></div>
+                    <span>3分 良好</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot high"></div>
+                    <span>4-5分 优秀</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Table View -->
+        <div class="table-wrapper desktop-table">
+            <div class="table-scroll-container">
+                <div class="excel-table" id="excelTable" style="grid-template-columns: var(--subject-col-width) repeat(5, var(--rating-col-width)) 300px;">
+                    <!-- Header -->
+                    <div class="table-header">
+                        <div class="header-cell" style="grid-column: 1;">
+                            被评估人
+                        </div>
+                        <div class="header-cell" style="grid-column: 2;">
+                            专业深度
+                            <div class="dimension-desc">技术能力</div>
+                        </div>
+                        <div class="header-cell" style="grid-column: 3;">
+                            技术影响力
+                            <div class="dimension-desc">团队贡献</div>
+                        </div>
+                        <div class="header-cell" style="grid-column: 4;">
+                            团队协作
+                            <div class="dimension-desc">沟通配合</div>
+                        </div>
+                        <div class="header-cell" style="grid-column: 5;">
+                            创新能力
+                            <div class="dimension-desc">解决问题</div>
+                        </div>
+                        <div class="header-cell" style="grid-column: 6;">
+                            执行力
+                            <div class="dimension-desc">结果导向</div>
+                        </div>
+                        <div class="header-cell subjective-col" style="grid-column: 7;">
+                            主观评价
+                            <div class="dimension-desc">优点/建议</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Body - Row 1 -->
+                    <div class="table-body">
+                        <div class="table-row" data-subject-index="0">
+                            <div class="row-cell subject-cell" onclick="toggleSubjectDetail(0)">
+                                <div class="subject-avatar completed">
+                                    张
+                                    <span class="check-icon"><i class="bi bi-check"></i></span>
+                                </div>
+                                <div class="subject-info">
+                                    <div class="subject-name">张三</div>
+                                    <div class="subject-meta">技术部 P7</div>
+                                    <div class="subject-progress-mini">已完成</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-4" data-subject="0" data-dimension="0" data-value="4">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star empty"></i>
+                                    </span>
+                                    <span>4分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-4 selected" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-5" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-3" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-5" data-subject="0" data-dimension="1" data-value="5">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                    </span>
+                                    <span>5分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-5 selected" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-4" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-3" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-3" data-subject="0" data-dimension="2" data-value="3">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star empty"></i>
+                                        <i class="bi bi-star empty"></i>
+                                    </span>
+                                    <span>3分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-3 selected" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-4" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-5" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-4" data-subject="0" data-dimension="3" data-value="4">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star empty"></i>
+                                    </span>
+                                    <span>4分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-4 selected" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-5" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-3" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-5" data-subject="0" data-dimension="4" data-value="5">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                    </span>
+                                    <span>5分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-5 selected" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-4" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-3" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell subjective-col" data-subject="0">
+                                <div class="subjective-inputs-compact">
+                                    <div class="subjective-field-compact">
+                                        <div class="subjective-label-compact">
+                                            <i class="bi bi-hand-thumbs-up like"></i> 优点
+                                        </div>
+                                        <textarea class="subjective-textarea-compact has-content" placeholder="点击输入..." data-subject="0" data-field="like" oninput="updateCompactCharCount(this); autoSaveDraft();">张三技术能力扎实，架构设计优秀</textarea>
+                                    </div>
+                                    <div class="subjective-field-compact">
+                                        <div class="subjective-label-compact">
+                                            <i class="bi bi-lightbulb suggest"></i> 建议
+                                        </div>
+                                        <textarea class="subjective-textarea-compact" placeholder="点击输入..." data-subject="0" data-field="suggest" oninput="updateCompactCharCount(this); autoSaveDraft();"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Row 2 -->
+                        <div class="table-row" data-subject-index="1">
+                            <div class="row-cell subject-cell" onclick="toggleSubjectDetail(1)">
+                                <div class="subject-avatar in-progress">
+                                    李
+                                </div>
+                                <div class="subject-info">
+                                    <div class="subject-name">李四</div>
+                                    <div class="subject-meta">技术部 P6</div>
+                                    <div class="subject-progress-mini">4/5 评分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-3" data-subject="1" data-dimension="0" data-value="3">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star empty"></i>
+                                        <i class="bi bi-star empty"></i>
+                                    </span>
+                                    <span>3分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-3 selected" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-4" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-5" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-4" data-subject="1" data-dimension="1" data-value="4">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star empty"></i>
+                                    </span>
+                                    <span>4分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-4 selected" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-5" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-3" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-5" data-subject="1" data-dimension="2" data-value="5">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                    </span>
+                                    <span>5分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-5 selected" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-4" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-3" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-3" data-subject="1" data-dimension="3" data-value="3">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star empty"></i>
+                                        <i class="bi bi-star empty"></i>
+                                    </span>
+                                    <span>3分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-3 selected" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-4" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-5" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell empty" data-subject="1" data-dimension="4" data-value="">
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-5" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-4" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-3" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell subjective-col" data-subject="1">
+                                <div class="subjective-inputs-compact">
+                                    <div class="subjective-field-compact">
+                                        <div class="subjective-label-compact">
+                                            <i class="bi bi-hand-thumbs-up like"></i> 优点
+                                        </div>
+                                        <textarea class="subjective-textarea-compact has-content" placeholder="点击输入..." data-subject="1" data-field="like" oninput="updateCompactCharCount(this); autoSaveDraft();">李四跨团队协作主动，文档写得很清晰</textarea>
+                                    </div>
+                                    <div class="subjective-field-compact">
+                                        <div class="subjective-label-compact">
+                                            <i class="bi bi-lightbulb suggest"></i> 建议
+                                        </div>
+                                        <textarea class="subjective-textarea-compact" placeholder="点击输入..." data-subject="1" data-field="suggest" oninput="updateCompactCharCount(this); autoSaveDraft();"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Row 3 -->
+                        <div class="table-row" data-subject-index="2">
+                            <div class="row-cell subject-cell" onclick="toggleSubjectDetail(2)">
+                                <div class="subject-avatar">
+                                    王
+                                </div>
+                                <div class="subject-info">
+                                    <div class="subject-name">王五</div>
+                                    <div class="subject-meta">产品部 P6</div>
+                                    <div class="subject-progress-mini">待开始</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-5" data-subject="2" data-dimension="0" data-value="5">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                    </span>
+                                    <span>5分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-5 selected" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-4" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-3" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-3" data-subject="2" data-dimension="1" data-value="3">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star empty"></i>
+                                        <i class="bi bi-star empty"></i>
+                                    </span>
+                                    <span>3分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-3 selected" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-4" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-5" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-4" data-subject="2" data-dimension="2" data-value="4">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star empty"></i>
+                                    </span>
+                                    <span>4分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-4 selected" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-5" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-3" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-5" data-subject="2" data-dimension="3" data-value="5">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                    </span>
+                                    <span>5分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-5 selected" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-4" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-3" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell rating-cell score-3" data-subject="2" data-dimension="4" data-value="3">
+                                <div class="rating-display">
+                                    <span class="stars">
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star-fill filled"></i>
+                                        <i class="bi bi-star empty"></i>
+                                        <i class="bi bi-star empty"></i>
+                                    </span>
+                                    <span>3分</span>
+                                </div>
+                                <div class="rating-dropdown">
+                                    <div class="rating-option score-3 selected" data-value="3">★★★☆☆ 3分</div>
+                                    <div class="rating-option score-4" data-value="4">★★★★☆ 4分</div>
+                                    <div class="rating-option score-5" data-value="5">★★★★★ 5分</div>
+                                    <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                                    <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                                </div>
+                            </div>
+                            <div class="row-cell subjective-col" data-subject="2">
+                                <div class="subjective-inputs-compact">
+                                    <div class="subjective-field-compact">
+                                        <div class="subjective-label-compact">
+                                            <i class="bi bi-hand-thumbs-up like"></i> 优点
+                                        </div>
+                                        <textarea class="subjective-textarea-compact" placeholder="点击输入..." data-subject="2" data-field="like" oninput="updateCompactCharCount(this); autoSaveDraft();"></textarea>
+                                    </div>
+                                    <div class="subjective-field-compact">
+                                        <div class="subjective-label-compact">
+                                            <i class="bi bi-lightbulb suggest"></i> 建议
+                                        </div>
+                                        <textarea class="subjective-textarea-compact" placeholder="点击输入..." data-subject="2" data-field="suggest" oninput="updateCompactCharCount(this); autoSaveDraft();"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile List View -->
+        <div class="subjective-container mobile-list" id="mobileList">
+            <!-- Will be populated by JS -->
+        </div>
+
+        <!-- Subjective Section (Mobile Only) -->
+        <div class="subjective-container mobile-only-subjective" style="display: none;">
+            <div class="subjective-toggle" onclick="toggleSubjectiveSection()">
+                <div class="subjective-toggle-title">
+                    <i class="bi bi-chat-square-text-fill"></i>
+                    主观评价
+                    <span class="subjective-toggle-badge">3人待填写</span>
+                </div>
+                <i class="bi bi-chevron-down" id="subjectiveToggleIcon"></i>
+            </div>
+            
+            <div class="subjective-content" id="subjectiveContent">
+                <!-- Subject 1 Detail -->
+                <div class="subject-detail-card" id="subject-detail-0">
+                    <div class="subject-detail-header">
+                        <div class="subject-detail-avatar" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">张</div>
+                        <div class="subject-detail-info">
+                            <h4>张三 · 技术部 P7</h4>
+                            <p>后端开发 · 入职3年</p>
+                        </div>
+                    </div>
+                    <div class="text-question">
+                        <div class="text-question-label">
+                            <span class="icon icon-like">👍</span>
+                            <span>优点/亮点</span>
+                        </div>
+                        <div class="text-question-hint">请分享被评估人令您印象深刻的优点或具体事例</div>
+                        <textarea class="text-input" placeholder="例如：张三在技术方案评审时总能提出独到见解..." data-subject="0" data-field="like" oninput="updateCharCount(this); autoSaveDraft();">张三技术能力非常扎实，在微服务架构设计上有深入的理解。上次订单系统重构项目中，他主导的分库分表方案非常成功，解决了长期困扰我们的性能瓶颈。代码质量也很高，review时很少发现问题。</textarea>
+                        <div class="quick-tags">
+                            <button class="quick-tag" onclick="addTag(this)">技术能力强</button>
+                            <button class="quick-tag" onclick="addTag(this)">架构设计优秀</button>
+                            <button class="quick-tag" onclick="addTag(this)">代码质量高</button>
+                            <button class="quick-tag" onclick="addTag(this)">解决问题能力强</button>
+                        </div>
+                        <div class="char-count">96字</div>
+                    </div>
+                    <div class="text-question">
+                        <div class="text-question-label">
+                            <span class="icon icon-suggest">💡</span>
+                            <span>建议/改进点</span>
+                        </div>
+                        <div class="text-question-hint">请提出您认为被评估人可以提升的方面（选填）</div>
+                        <textarea class="text-input" placeholder="例如：建议可以更主动地向上同步进展..." data-subject="0" data-field="suggest" oninput="updateCharCount(this); autoSaveDraft();"></textarea>
+                        <div class="quick-tags">
+                            <button class="quick-tag" onclick="addTag(this)">向上管理</button>
+                            <button class="quick-tag" onclick="addTag(this)">团队分享</button>
+                            <button class="quick-tag" onclick="addTag(this)">时间管理</button>
+                            <button class="quick-tag" onclick="addTag(this)">跨团队沟通</button>
+                        </div>
+                        <div class="char-count">0字</div>
+                    </div>
+                </div>
+
+                <!-- Subject 2 Detail -->
+                <div class="subject-detail-card" id="subject-detail-1">
+                    <div class="subject-detail-header">
+                        <div class="subject-detail-avatar" style="background: linear-gradient(135deg, #0891b2, #0d9488);">李</div>
+                        <div class="subject-detail-info">
+                            <h4>李四 · 技术部 P6</h4>
+                            <p>前端开发 · 入职2年</p>
+                        </div>
+                    </div>
+                    <div class="text-question">
+                        <div class="text-question-label">
+                            <span class="icon icon-like">👍</span>
+                            <span>优点/亮点</span>
+                        </div>
+                        <div class="text-question-hint">请分享被评估人令您印象深刻的优点或具体事例</div>
+                        <textarea class="text-input" placeholder="例如：张三在技术方案评审时总能提出独到见解..." data-subject="1" data-field="like" oninput="updateCharCount(this); autoSaveDraft();">李四在跨团队协作时非常主动，经常主动承担接口人角色，帮助上下游团队对齐方案。技术文档写得也很清晰，新人上手很快。</textarea>
+                        <div class="quick-tags">
+                            <button class="quick-tag" onclick="addTag(this)">沟通顺畅</button>
+                            <button class="quick-tag" onclick="addTag(this)">文档优秀</button>
+                            <button class="quick-tag" onclick="addTag(this)">积极主动</button>
+                            <button class="quick-tag" onclick="addTag(this)">协作能力强</button>
+                        </div>
+                        <div class="char-count">71字</div>
+                    </div>
+                    <div class="text-question">
+                        <div class="text-question-label">
+                            <span class="icon icon-suggest">💡</span>
+                            <span>建议/改进点</span>
+                        </div>
+                        <div class="text-question-hint">请提出您认为被评估人可以提升的方面（选填）</div>
+                        <textarea class="text-input" placeholder="例如：建议可以更主动地向上同步进展..." data-subject="1" data-field="suggest" oninput="updateCharCount(this); autoSaveDraft();"></textarea>
+                        <div class="char-count">0字</div>
+                    </div>
+                </div>
+
+                <!-- Subject 3 Detail -->
+                <div class="subject-detail-card" id="subject-detail-2">
+                    <div class="subject-detail-header">
+                        <div class="subject-detail-avatar" style="background: linear-gradient(135deg, #ea580c, #dc2626);">王</div>
+                        <div class="subject-detail-info">
+                            <h4>王五 · 产品部 P6</h4>
+                            <p>产品经理 · 入职2年</p>
+                        </div>
+                    </div>
+                    <div class="text-question">
+                        <div class="text-question-label">
+                            <span class="icon icon-like">👍</span>
+                            <span>优点/亮点</span>
+                        </div>
+                        <div class="text-question-hint">请分享被评估人令您印象深刻的优点或具体事例</div>
+                        <textarea class="text-input" placeholder="例如：张三在技术方案评审时总能提出独到见解..." data-subject="2" data-field="like" oninput="updateCharCount(this); autoSaveDraft();"></textarea>
+                        <div class="quick-tags">
+                            <button class="quick-tag" onclick="addTag(this)">需求清晰</button>
+                            <button class="quick-tag" onclick="addTag(this)">沟通高效</button>
+                            <button class="quick-tag" onclick="addTag(this)">用户思维</button>
+                            <button class="quick-tag" onclick="addTag(this)">执行力强</button>
+                        </div>
+                        <div class="char-count">0字</div>
+                    </div>
+                    <div class="text-question">
+                        <div class="text-question-label">
+                            <span class="icon icon-suggest">💡</span>
+                            <span>建议/改进点</span>
+                        </div>
+                        <div class="text-question-hint">请提出您认为被评估人可以提升的方面（选填）</div>
+                        <textarea class="text-input" placeholder="例如：建议可以更主动地向上同步进展..." data-subject="2" data-field="suggest" oninput="updateCharCount(this); autoSaveDraft();"></textarea>
+                        <div class="char-count">0字</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Floating Sidebar -->
+    <aside class="floating-sidebar">
+        <div class="floating-sidebar-title">快速跳转</div>
+        <div class="floating-subject-list">
+            <div class="floating-subject-item completed" data-subject="0" onclick="scrollToSubject(0)">
+                <div class="floating-avatar completed">
+                    张
+                    <span class="status-dot completed"></span>
+                </div>
+                <div class="floating-name">张三</div>
+            </div>
+            <div class="floating-subject-item in-progress active" data-subject="1" onclick="scrollToSubject(1)">
+                <div class="floating-avatar in-progress">
+                    李
+                    <span class="status-dot in-progress"></span>
+                </div>
+                <div class="floating-name">李四</div>
+            </div>
+            <div class="floating-subject-item" data-subject="2" onclick="scrollToSubject(2)">
+                <div class="floating-avatar">
+                    王
+                    <span class="status-dot pending"></span>
+                </div>
+                <div class="floating-name">王五</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Batch Action Bar -->
+    <div class="batch-action-bar" id="batchActionBar">
+        <span class="batch-action-text">已选择 <strong id="batchCount">0</strong> 个单元格</span>
+        <div class="batch-action-buttons">
+            <button class="batch-btn score-1" onclick="applyBatchScore(1)">1</button>
+            <button class="batch-btn score-2" onclick="applyBatchScore(2)">2</button>
+            <button class="batch-btn score-3" onclick="applyBatchScore(3)">3</button>
+            <button class="batch-btn score-4" onclick="applyBatchScore(4)">4</button>
+            <button class="batch-btn score-5" onclick="applyBatchScore(5)">5</button>
+        </div>
+        <button class="batch-close" onclick="clearBatchSelection()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <!-- Keyboard Hint -->
+    <div class="keyboard-hint" id="keyboardHint">
+        <kbd>Tab</kbd> 下一个 &nbsp; <kbd>Shift+Tab</kbd> 上一个 &nbsp; <kbd>Enter</kbd> 向下 &nbsp; <kbd>1-5</kbd> 评分 &nbsp; <kbd>Ctrl+S</kbd> 保存
+    </div>
+
+    <!-- Bottom Actions -->
+    <div class="bottom-actions">
+        <div class="bottom-left">
+            <button class="btn btn-secondary" onclick="saveDraftManual()">
+                <i class="bi bi-save"></i>
+                保存草稿
+            </button>
+            <button class="btn btn-secondary" onclick="showKeyboardHint()">
+                <i class="bi bi-keyboard"></i>
+            </button>
+        </div>
+        <div class="progress-center">
+            <span class="progress-center-text">12/15 评分 + 2/6 主观评价</span>
+            <div class="progress-center-bar">
+                <div class="progress-center-fill" style="width: 70%"></div>
+            </div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="submitWithConfirm()">
+                <i class="bi bi-check-lg"></i>
+                提交评估
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="bi bi-check-circle-fill toast-icon"></i>
+        <span id="toastMessage">草稿已自动保存</span>
+    </div>
+
+    <script>
+        // ==================== Data Structure ====================
+        const surveyData = {
+            subjects: [
+                { id: 1, name: '张三', dept: '技术部', level: 'P7', role: '后端开发', avatar: '张', completed: true },
+                { id: 2, name: '李四', dept: '技术部', level: 'P6', role: '前端开发', avatar: '李', completed: false },
+                { id: 3, name: '王五', dept: '产品部', level: 'P6', role: '产品经理', avatar: '王', completed: false }
+            ],
+            dimensions: [
+                { id: 'depth', name: '专业深度', desc: '技术能力' },
+                { id: 'influence', name: '技术影响力', desc: '团队贡献' },
+                { id: 'collaboration', name: '团队协作', desc: '沟通配合' },
+                { id: 'innovation', name: '创新能力', desc: '解决问题' },
+                { id: 'execution', name: '执行力', desc: '结果导向' }
+            ],
+            ratings: {
+                0: { 0: 4, 1: 5, 2: 3, 3: 4, 4: 5 }, // 张三
+                1: { 0: 3, 1: 4, 2: 5, 3: 3, 4: null }, // 李四
+                2: { 0: 5, 1: 3, 2: 4, 3: 5, 4: 3 }  // 王五
+            },
+            comments: {
+                0: { like: '', suggest: '', other: '' },
+                1: { like: '', suggest: '', other: '' },
+                2: { like: '', suggest: '', other: '' }
+            }
+        };
+
+        // ==================== State Management ====================
+        let state = {
+            currentCell: null,
+            batchSelection: new Set(),
+            isBatchMode: false,
+            lastSaved: null
+        };
+
+        // ==================== Initialization ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            initRatingCells();
+            initKeyboardNavigation();
+            loadDraft();
+            updateProgress();
+            renderMobileList();
+            
+            // Force mobile view check on iOS devices
+            checkAndSwitchToMobileView();
+        });
+        
+        // Check and switch to mobile view if needed
+        function checkAndSwitchToMobileView() {
+            const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+            const isNarrowScreen = window.innerWidth <= 991;
+            
+            // Force re-render on touch devices or narrow screens
+            if (isTouchDevice || isNarrowScreen) {
+                console.log('Mobile view activated');
+                renderMobileList();
+            }
+        }
+        
+        // Handle resize events
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(function() {
+                checkAndSwitchToMobileView();
+            }, 250);
+        }, { passive: true });
+        
+        // Handle orientation change
+        window.addEventListener('orientationchange', function() {
+            setTimeout(function() {
+                checkAndSwitchToMobileView();
+                renderMobileList();
+            }, 300);
+        });
+
+        // ==================== Rating Cell Interactions ====================
+        function initRatingCells() {
+            const cells = document.querySelectorAll('.rating-cell');
+            
+            cells.forEach(cell => {
+                // Click to open dropdown
+                cell.addEventListener('click', function(e) {
+                    if (e.shiftKey || e.ctrlKey || e.metaKey) {
+                        toggleBatchSelection(this);
+                    } else {
+                        openRatingDropdown(this);
+                    }
+                });
+
+                // Prevent dropdown click from closing
+                const dropdown = cell.querySelector('.rating-dropdown');
+                if (dropdown) {
+                    dropdown.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                    });
+                }
+
+                // Rating option click
+                const options = cell.querySelectorAll('.rating-option');
+                options.forEach(option => {
+                    option.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const value = parseInt(this.dataset.value);
+                        const subjectIdx = parseInt(cell.dataset.subject);
+                        const dimensionIdx = parseInt(cell.dataset.dimension);
+                        
+                        if (state.isBatchMode && state.batchSelection.size > 0) {
+                            applyBatchScore(value);
+                        } else {
+                            setRating(cell, value);
+                            closeAllDropdowns();
+                            moveToNextCell();
+                        }
+                    });
+                });
+            });
+
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.rating-dropdown') && !e.target.closest('.rating-cell')) {
+                    closeAllDropdowns();
+                }
+            });
+        }
+
+        function openRatingDropdown(cell) {
+            // Close other dropdowns
+            closeAllDropdowns();
+            
+            // Clear batch selection if not in batch mode
+            if (!state.isBatchMode) {
+                clearBatchSelection();
+            }
+            
+            // Mark current cell
+            document.querySelectorAll('.rating-cell').forEach(c => c.classList.remove('active'));
+            cell.classList.add('active');
+            state.currentCell = cell;
+            
+            // Show dropdown
+            const dropdown = cell.querySelector('.rating-dropdown');
+            if (dropdown) {
+                dropdown.classList.add('show');
+            }
+        }
+
+        function closeAllDropdowns() {
+            document.querySelectorAll('.rating-dropdown').forEach(d => d.classList.remove('show'));
+            document.querySelectorAll('.rating-cell').forEach(c => c.classList.remove('active'));
+        }
+
+        function setRating(cell, value) {
+            const subjectIdx = parseInt(cell.dataset.subject);
+            const dimensionIdx = parseInt(cell.dataset.dimension);
+            
+            // Update data
+            if (!surveyData.ratings[subjectIdx]) {
+                surveyData.ratings[subjectIdx] = {};
+            }
+            surveyData.ratings[subjectIdx][dimensionIdx] = value;
+            
+            // Update UI
+            updateCellDisplay(cell, value);
+            
+            // Update progress
+            updateProgress();
+            
+            // Auto save
+            autoSaveDraft();
+        }
+
+        function updateCellDisplay(cell, value) {
+            cell.dataset.value = value;
+            cell.classList.remove('empty', 'score-1', 'score-2', 'score-3', 'score-4', 'score-5');
+            
+            if (value === null || value === undefined || value === '') {
+                cell.classList.add('empty');
+                cell.innerHTML = `
+                    <div class="rating-dropdown">
+                        <div class="rating-option score-5" data-value="5">★★★★★ 5分</div>
+                        <div class="rating-option score-4" data-value="4">★★★★☆ 4分</div>
+                        <div class="rating-option score-3" data-value="3">★★★☆☆ 3分</div>
+                        <div class="rating-option score-2" data-value="2">★★☆☆☆ 2分</div>
+                        <div class="rating-option score-1" data-value="1">★☆☆☆☆ 1分</div>
+                    </div>
+                `;
+                reinitDropdown(cell);
+            } else {
+                cell.classList.add(`score-${value}`);
+                const stars = generateStars(value);
+                cell.innerHTML = `
+                    <div class="rating-display">
+                        <span class="stars">${stars}</span>
+                        <span>${value}分</span>
+                    </div>
+                    <div class="rating-dropdown">
+                        <div class="rating-option score-5 ${value === 5 ? 'selected' : ''}" data-value="5">★★★★★ 5分</div>
+                        <div class="rating-option score-4 ${value === 4 ? 'selected' : ''}" data-value="4">★★★★☆ 4分</div>
+                        <div class="rating-option score-3 ${value === 3 ? 'selected' : ''}" data-value="3">★★★☆☆ 3分</div>
+                        <div class="rating-option score-2 ${value === 2 ? 'selected' : ''}" data-value="2">★★☆☆☆ 2分</div>
+                        <div class="rating-option score-1 ${value === 1 ? 'selected' : ''}" data-value="1">★☆☆☆☆ 1分</div>
+                    </div>
+                `;
+                reinitDropdown(cell);
+            }
+        }
+
+        function reinitDropdown(cell) {
+            const dropdown = cell.querySelector('.rating-dropdown');
+            if (dropdown) {
+                dropdown.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+            }
+            
+            const options = cell.querySelectorAll('.rating-option');
+            options.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const value = parseInt(this.dataset.value);
+                    
+                    if (state.isBatchMode && state.batchSelection.size > 0) {
+                        applyBatchScore(value);
+                    } else {
+                        setRating(cell, value);
+                        closeAllDropdowns();
+                        moveToNextCell();
+                    }
+                });
+            });
+        }
+
+        function generateStars(count) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= count) {
+                    html += '<i class="bi bi-star-fill filled"></i>';
+                } else {
+                    html += '<i class="bi bi-star empty"></i>';
+                }
+            }
+            return html;
+        }
+
+        // ==================== Keyboard Navigation ====================
+        function initKeyboardNavigation() {
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+S: Save draft
+                if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                    e.preventDefault();
+                    saveDraftManual();
+                    return;
+                }
+
+                // Ctrl+Enter: Submit
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    submitWithConfirm();
+                    return;
+                }
+
+                // Number keys 1-5: Set rating
+                if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+                    const num = parseInt(e.key);
+                    if (num >= 1 && num <= 5) {
+                        if (state.isBatchMode && state.batchSelection.size > 0) {
+                            e.preventDefault();
+                            applyBatchScore(num);
+                        } else if (state.currentCell) {
+                            e.preventDefault();
+                            setRating(state.currentCell, num);
+                            closeAllDropdowns();
+                            moveToNextCell();
+                        }
+                        return;
+                    }
+                }
+
+                // Navigation keys
+                if (!state.currentCell) return;
+
+                switch(e.key) {
+                    case 'Tab':
+                        e.preventDefault();
+                        if (e.shiftKey) {
+                            moveToPrevCell();
+                        } else {
+                            moveToNextCell();
+                        }
+                        break;
+                    case 'Enter':
+                        e.preventDefault();
+                        moveToNextRow();
+                        break;
+                    case 'ArrowRight':
+                        e.preventDefault();
+                        moveToNextCell();
+                        break;
+                    case 'ArrowLeft':
+                        e.preventDefault();
+                        moveToPrevCell();
+                        break;
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        moveToNextRow();
+                        break;
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        moveToPrevRow();
+                        break;
+                    case 'Escape':
+                        e.preventDefault();
+                        closeAllDropdowns();
+                        clearBatchSelection();
+                        break;
+                }
+            });
+        }
+
+        function moveToNextCell() {
+            const cells = Array.from(document.querySelectorAll('.rating-cell'));
+            const currentIndex = cells.indexOf(state.currentCell);
+            if (currentIndex < cells.length - 1) {
+                openRatingDropdown(cells[currentIndex + 1]);
+            }
+        }
+
+        function moveToPrevCell() {
+            const cells = Array.from(document.querySelectorAll('.rating-cell'));
+            const currentIndex = cells.indexOf(state.currentCell);
+            if (currentIndex > 0) {
+                openRatingDropdown(cells[currentIndex - 1]);
+            }
+        }
+
+        function moveToNextRow() {
+            const cells = Array.from(document.querySelectorAll('.rating-cell'));
+            const currentIndex = cells.indexOf(state.currentCell);
+            const currentRow = Math.floor(currentIndex / 5);
+            const currentCol = currentIndex % 5;
+            const totalRows = cells.length / 5;
+            
+            if (currentRow < totalRows - 1) {
+                const nextIndex = (currentRow + 1) * 5 + currentCol;
+                if (nextIndex < cells.length) {
+                    openRatingDropdown(cells[nextIndex]);
+                }
+            }
+        }
+
+        function moveToPrevRow() {
+            const cells = Array.from(document.querySelectorAll('.rating-cell'));
+            const currentIndex = cells.indexOf(state.currentCell);
+            const currentRow = Math.floor(currentIndex / 5);
+            const currentCol = currentIndex % 5;
+            
+            if (currentRow > 0) {
+                const prevIndex = (currentRow - 1) * 5 + currentCol;
+                if (prevIndex >= 0) {
+                    openRatingDropdown(cells[prevIndex]);
+                }
+            }
+        }
+
+        // ==================== Batch Selection ====================
+        function toggleBatchSelection(cell) {
+            const key = `${cell.dataset.subject}-${cell.dataset.dimension}`;
+            
+            if (state.batchSelection.has(key)) {
+                state.batchSelection.delete(key);
+                cell.classList.remove('batch-selected');
+            } else {
+                state.batchSelection.add(key);
+                cell.classList.add('batch-selected');
+            }
+            
+            updateBatchUI();
+        }
+
+        function updateBatchUI() {
+            const batchBar = document.getElementById('batchActionBar');
+            const batchCount = document.getElementById('batchCount');
+            
+            if (state.batchSelection.size > 0) {
+                state.isBatchMode = true;
+                batchBar.classList.add('show');
+                batchCount.textContent = state.batchSelection.size;
+            } else {
+                state.isBatchMode = false;
+                batchBar.classList.remove('show');
+            }
+        }
+
+        function clearBatchSelection() {
+            state.batchSelection.clear();
+            state.isBatchMode = false;
+            document.querySelectorAll('.rating-cell.batch-selected').forEach(cell => {
+                cell.classList.remove('batch-selected');
+            });
+            updateBatchUI();
+        }
+
+        function applyBatchScore(score) {
+            state.batchSelection.forEach(key => {
+                const [subjectIdx, dimensionIdx] = key.split('-').map(Number);
+                const cell = document.querySelector(`.rating-cell[data-subject="${subjectIdx}"][data-dimension="${dimensionIdx}"]`);
+                if (cell) {
+                    setRating(cell, score);
+                }
+            });
+            
+            clearBatchSelection();
+            showToast(`已为 ${state.batchSelection.size} 个单元格评分 ${score} 分`);
+        }
+
+        // ==================== Progress & Stats ====================
+        function updateProgress() {
+            let total = 0;
+            let completed = 0;
+            let sum = 0;
+            let count = 0;
+
+            for (let subjectIdx in surveyData.ratings) {
+                const ratings = surveyData.ratings[subjectIdx];
+                for (let dimensionIdx in ratings) {
+                    total++;
+                    const value = ratings[dimensionIdx];
+                    if (value !== null && value !== undefined) {
+                        completed++;
+                        sum += value;
+                        count++;
+                    }
+                }
+            }
+
+            const percentage = total > 0 ? (completed / total) * 100 : 0;
+            const avg = count > 0 ? (sum / count).toFixed(1) : '0.0';
+
+            // Update header progress
+            document.getElementById('totalProgressText').textContent = `${completed}/${total}`;
+            document.getElementById('totalProgressBar').style.width = `${percentage}%`;
+
+            // Update stats
+            const avgScoreEl = document.getElementById('avgScore');
+            const completedCountEl = document.getElementById('completedCount');
+            const pendingCountEl = document.getElementById('pendingCount');
+            
+            if (avgScoreEl) avgScoreEl.textContent = avg;
+            if (completedCountEl) completedCountEl.textContent = completed;
+            if (pendingCountEl) pendingCountEl.textContent = total - completed;
+
+            // Update bottom progress
+            document.querySelector('.progress-center-text').textContent = `${completed}/${total} 已完成`;
+            document.querySelector('.progress-center-fill').style.width = `${percentage}%`;
+
+            // Update subject progress
+            updateSubjectProgress();
+        }
+
+        function updateSubjectProgress() {
+            for (let subjectIdx in surveyData.subjects) {
+                const ratings = surveyData.ratings[subjectIdx] || {};
+                let completedCount = 0;
+                let totalCount = surveyData.dimensions.length;
+                
+                for (let i = 0; i < totalCount; i++) {
+                    if (ratings[i] !== null && ratings[i] !== undefined) {
+                        completedCount++;
+                    }
+                }
+
+                // Update sidebar (if exists)
+                const sidebarItem = document.querySelector(`.subject-item[data-subject="${subjectIdx}"]`);
+                if (sidebarItem) {
+                    const progressEl = sidebarItem.querySelector('.subject-progress');
+                    if (progressEl) {
+                        if (completedCount === totalCount) {
+                            progressEl.textContent = '已完成';
+                            sidebarItem.classList.add('completed');
+                        } else if (completedCount > 0) {
+                            progressEl.textContent = `${completedCount}/${totalCount} 评分`;
+                        }
+                    }
+                }
+
+                // Update floating sidebar
+                const floatingItem = document.querySelector(`.floating-subject-item[data-subject="${subjectIdx}"]`);
+                if (floatingItem) {
+                    const avatar = floatingItem.querySelector('.floating-avatar');
+                    const dot = floatingItem.querySelector('.status-dot');
+                    
+                    avatar.classList.remove('completed', 'in-progress');
+                    dot.classList.remove('completed', 'in-progress', 'pending');
+                    
+                    if (completedCount === totalCount) {
+                        avatar.classList.add('completed');
+                        dot.classList.add('completed');
+                        floatingItem.classList.add('completed');
+                    } else if (completedCount > 0) {
+                        avatar.classList.add('in-progress');
+                        dot.classList.add('in-progress');
+                        floatingItem.classList.add('in-progress');
+                    } else {
+                        dot.classList.add('pending');
+                    }
+                }
+            }
+        }
+
+        // ==================== Subjective Section ====================
+        function toggleSubjectiveSection() {
+            const content = document.getElementById('subjectiveContent');
+            const icon = document.getElementById('subjectiveToggleIcon');
+            
+            content.classList.toggle('show');
+            if (content.classList.contains('show')) {
+                icon.classList.replace('bi-chevron-down', 'bi-chevron-up');
+            } else {
+                icon.classList.replace('bi-chevron-up', 'bi-chevron-down');
+            }
+        }
+
+        function toggleSubjectDetail(subjectIdx) {
+            const detailCard = document.getElementById(`subject-detail-${subjectIdx}`);
+            if (detailCard) {
+                detailCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                detailCard.classList.add('slide-in');
+                setTimeout(() => detailCard.classList.remove('slide-in'), 300);
+            }
+        }
+
+        function updateCharCount(textarea) {
+            const count = textarea.value.length;
+            const counter = textarea.parentElement.querySelector('.char-count');
+            counter.textContent = `${count}字`;
+            
+            if (count > 0 && count < 50) {
+                counter.classList.add('warning');
+                counter.textContent += ' / 建议再写一些';
+            } else if (count > 200) {
+                counter.classList.add('warning');
+                counter.textContent += ' / 已超出建议长度';
+            } else {
+                counter.classList.remove('warning');
+            }
+        }
+        
+        function updateCompactCharCount(textarea) {
+            const count = textarea.value.length;
+            textarea.classList.toggle('has-content', count > 0);
+            
+            // Auto-resize based on content
+            if (document.activeElement === textarea) {
+                textarea.style.height = 'auto';
+                textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+            }
+        }
+
+        function addTag(button) {
+            const textarea = button.closest('.text-question').querySelector('.text-input');
+            const tagText = button.textContent;
+            
+            if (!textarea.value.includes(tagText)) {
+                textarea.value += (textarea.value ? '，' : '') + tagText;
+                updateCharCount(textarea);
+                autoSaveDraft();
+            }
+        }
+
+        // ==================== Navigation ====================
+        function scrollToSubject(subjectIdx) {
+            // Update active state in floating sidebar
+            document.querySelectorAll('.floating-subject-item').forEach((item, idx) => {
+                item.classList.toggle('active', idx === subjectIdx);
+            });
+
+            // Scroll to subject cell
+            const subjectCell = document.querySelector(`.subject-cell[onclick="toggleSubjectDetail(${subjectIdx})"]`);
+            if (subjectCell) {
+                subjectCell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            // Scroll to detail card if subjective section is open
+            const content = document.getElementById('subjectiveContent');
+            if (content.classList.contains('show')) {
+                toggleSubjectDetail(subjectIdx);
+            }
+        }
+
+        // ==================== Draft Management ====================
+        function autoSaveDraft() {
+            const draft = {
+                ratings: surveyData.ratings,
+                comments: surveyData.comments,
+                savedAt: new Date().toISOString()
+            };
+            
+            localStorage.setItem('batchSurveyDraft', JSON.stringify(draft));
+            state.lastSaved = new Date();
+        }
+
+        function saveDraftManual() {
+            autoSaveDraft();
+            showToast('草稿已保存');
+        }
+
+        function loadDraft() {
+            const draft = localStorage.getItem('batchSurveyDraft');
+            if (draft) {
+                try {
+                    const data = JSON.parse(draft);
+                    if (data.ratings) {
+                        surveyData.ratings = { ...surveyData.ratings, ...data.ratings };
+                    }
+                    if (data.comments) {
+                        surveyData.comments = { ...surveyData.comments, ...data.comments };
+                    }
+                    
+                    // Update UI with loaded data
+                    for (let subjectIdx in surveyData.ratings) {
+                        for (let dimensionIdx in surveyData.ratings[subjectIdx]) {
+                            const value = surveyData.ratings[subjectIdx][dimensionIdx];
+                            const cell = document.querySelector(`.rating-cell[data-subject="${subjectIdx}"][data-dimension="${dimensionIdx}"]`);
+                            if (cell && value !== null) {
+                                updateCellDisplay(cell, value);
+                            }
+                        }
+                    }
+                    
+                    console.log('Draft loaded from:', data.savedAt);
+                } catch (e) {
+                    console.error('Failed to load draft:', e);
+                }
+            }
+        }
+
+        // ==================== Mobile List ====================
+        function renderMobileList() {
+            const container = document.getElementById('mobileList');
+            if (!container) {
+                console.warn('Mobile list container not found');
+                return;
+            }
+
+            let html = '';
+            surveyData.subjects.forEach((subject, subjectIdx) => {
+                const ratings = surveyData.ratings[subjectIdx] || {};
+                const comments = surveyData.comments?.[subjectIdx] || {};
+                const hasComments = comments.like || comments.suggest;
+                
+                // Calculate completion status for this subject
+                let completedCount = 0;
+                surveyData.dimensions.forEach((_, dimIdx) => {
+                    if (ratings[dimIdx] !== null && ratings[dimIdx] !== undefined && ratings[dimIdx] !== 0) {
+                        completedCount++;
+                    }
+                });
+                const isCompleted = completedCount === surveyData.dimensions.length;
+                const isInProgress = completedCount > 0 && !isCompleted;
+                
+                html += `
+                    <div class="mobile-subject-card" data-subject-index="${subjectIdx}">
+                        <div class="mobile-subject-header">
+                            <div class="subject-avatar ${isCompleted ? 'completed' : isInProgress ? 'in-progress' : ''}">${subject.avatar}</div>
+                            <div class="subject-info">
+                                <div class="subject-name">${subject.name}</div>
+                                <div class="subject-meta">${subject.dept} ${subject.level} · ${completedCount}/${surveyData.dimensions.length} 评分</div>
+                            </div>
+                        </div>
+                `;
+                
+                surveyData.dimensions.forEach((dim, dimIdx) => {
+                    const value = ratings[dimIdx] || 0;
+                    html += `
+                        <div class="mobile-rating-item">
+                            <span class="mobile-rating-label">${dim.name}</span>
+                            <div class="mobile-rating-stars" data-subject="${subjectIdx}" data-dimension="${dimIdx}">
+                                ${[1,2,3,4,5].map(i => `
+                                    <i class="bi bi-star${i <= value ? '-fill filled' : ''} star" 
+                                       data-value="${i}"
+                                       ontouchstart="handleMobileStarTouch(this, ${subjectIdx}, ${dimIdx}, ${i})"
+                                       onclick="handleMobileStarClick(this, ${subjectIdx}, ${dimIdx}, ${i})"></i>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                // Add subjective evaluation button for mobile
+                html += `
+                    <div class="mobile-subjective-btn" onclick="openMobileSubjective(${subjectIdx})">
+                        <i class="bi bi-chat-square-text"></i>
+                        <span>${hasComments ? '已填写主观评价' : '填写主观评价'}</span>
+                        <i class="bi bi-chevron-right"></i>
+                    </div>
+                `;
+                
+                html += '</div>';
+            });
+            
+            container.innerHTML = html;
+            console.log('Mobile list rendered successfully');
+        }
+        
+        // Handle star click on mobile (with iOS compatibility)
+        function handleMobileStarClick(starEl, subjectIdx, dimensionIdx, value) {
+            // Prevent default to avoid double firing on some devices
+            setMobileRating(subjectIdx, dimensionIdx, value);
+        }
+        
+        // Handle touch start on mobile stars (for iOS responsiveness)
+        function handleMobileStarTouch(starEl, subjectIdx, dimensionIdx, value) {
+            // iOS sometimes needs touchstart to register properly
+            starEl.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                starEl.style.transform = '';
+            }, 100);
+        }
+        
+        // Open mobile subjective evaluation
+        function openMobileSubjective(subjectIdx) {
+            // Show mobile-only subjective section
+            const mobileSubjective = document.querySelector('.mobile-only-subjective');
+            if (mobileSubjective) {
+                mobileSubjective.style.display = 'block';
+            }
+            
+            // Scroll to subject detail
+            scrollToSubject(subjectIdx);
+            toggleSubjectDetail(subjectIdx);
+            
+            // On mobile, also open the subjective content
+            const content = document.getElementById('subjectiveContent');
+            const icon = document.getElementById('subjectiveToggleIcon');
+            if (content && !content.classList.contains('show')) {
+                content.classList.add('show');
+                if (icon) {
+                    icon.classList.replace('bi-chevron-down', 'bi-chevron-up');
+                }
+            }
+        }
+
+        function setMobileRating(subjectIdx, dimensionIdx, value) {
+            if (!surveyData.ratings[subjectIdx]) {
+                surveyData.ratings[subjectIdx] = {};
+            }
+            surveyData.ratings[subjectIdx][dimensionIdx] = value;
+            
+            // Update mobile stars
+            const stars = document.querySelectorAll(`.mobile-rating-stars[data-subject="${subjectIdx}"][data-dimension="${dimensionIdx}"] .star`);
+            stars.forEach((star, idx) => {
+                const starValue = idx + 1;
+                if (starValue <= value) {
+                    star.classList.add('filled', 'bi-star-fill');
+                    star.classList.remove('bi-star');
+                } else {
+                    star.classList.remove('filled', 'bi-star-fill');
+                    star.classList.add('bi-star');
+                }
+            });
+            
+            // Update desktop cell
+            const cell = document.querySelector(`.rating-cell[data-subject="${subjectIdx}"][data-dimension="${dimensionIdx}"]`);
+            if (cell) {
+                updateCellDisplay(cell, value);
+            }
+            
+            // Update subject progress display in mobile card
+            updateMobileCardProgress(subjectIdx);
+            
+            updateProgress();
+            autoSaveDraft();
+            
+            // Provide haptic feedback on supported devices
+            if (window.navigator && window.navigator.vibrate) {
+                window.navigator.vibrate(10);
+            }
+        }
+        
+        // Update mobile card progress display
+        function updateMobileCardProgress(subjectIdx) {
+            const card = document.querySelector(`.mobile-subject-card[data-subject-index="${subjectIdx}"]`);
+            if (!card) return;
+            
+            const ratings = surveyData.ratings[subjectIdx] || {};
+            let completedCount = 0;
+            surveyData.dimensions.forEach((_, dimIdx) => {
+                if (ratings[dimIdx] !== null && ratings[dimIdx] !== undefined && ratings[dimIdx] !== 0) {
+                    completedCount++;
+                }
+            });
+            
+            const isCompleted = completedCount === surveyData.dimensions.length;
+            const isInProgress = completedCount > 0 && !isCompleted;
+            
+            // Update avatar class
+            const avatar = card.querySelector('.subject-avatar');
+            if (avatar) {
+                avatar.classList.remove('completed', 'in-progress');
+                if (isCompleted) avatar.classList.add('completed');
+                else if (isInProgress) avatar.classList.add('in-progress');
+            }
+            
+            // Update progress text
+            const meta = card.querySelector('.subject-meta');
+            if (meta) {
+                const subject = surveyData.subjects[subjectIdx];
+                meta.textContent = `${subject.dept} ${subject.level} · ${completedCount}/${surveyData.dimensions.length} 评分`;
+            }
+        }
+
+        // ==================== Submit ====================
+        function submitWithConfirm() {
+            // Check if all ratings are complete
+            let incomplete = [];
+            for (let subjectIdx in surveyData.subjects) {
+                const ratings = surveyData.ratings[subjectIdx] || {};
+                for (let i = 0; i < surveyData.dimensions.length; i++) {
+                    if (ratings[i] === null || ratings[i] === undefined) {
+                        incomplete.push(`${surveyData.subjects[subjectIdx].name} - ${surveyData.dimensions[i].name}`);
+                    }
+                }
+            }
+
+            let confirmMessage = '确认提交当前评估？提交后将无法修改。';
+            if (incomplete.length > 0) {
+                confirmMessage += '\n\n注意：还有 ' + incomplete.length + ' 个评分未完成，提交后将被视为放弃。';
+            }
+
+            if (confirm(confirmMessage)) {
+                // Clear draft
+                localStorage.removeItem('batchSurveyDraft');
+                
+                // Show success
+                showToast('提交成功！');
+                
+                // Redirect after delay
+                setTimeout(() => {
+                    window.location.href = 'success.html';
+                }, 1500);
+            }
+        }
+
+        // ==================== UI Helpers ====================
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function showKeyboardHint() {
+            const hint = document.getElementById('keyboardHint');
+            hint.classList.add('show');
+            setTimeout(() => {
+                hint.classList.remove('show');
+            }, 5000);
+        }
+
+        // Auto-save every 30 seconds
+        setInterval(autoSaveDraft, 30000);
+    </script>
+</body>
+</html>
